@@ -1,0 +1,22 @@
+name: C++ Backend Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DBUILD_FRONTEND=OFF -DBUILD_TESTS=ON
+
+      - name: Build tests
+        run: cmake --build build --target blackjack_tests -j
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
