@@ -39,7 +39,8 @@ std::size_t Game::next_bettor(std::size_t from) const {
 
 std::size_t Game::next_turn(std::size_t from) const {
     for (std::size_t i = from; i < players_.size(); ++i) {
-        if (players_[i].is_in_round()) {
+        if (players_[i].is_in_round() &&
+            players_[i].state_ == PlayerStates::None) {
             return i;
         }
     }
@@ -59,6 +60,10 @@ void Game::deal_the_cards() {
         }
         for (int i{0}; i < 2; ++i) {
             player.add(deck_.get_card());
+        }
+        // С блэкджеком игрок не ходит: результат определяется сразу.
+        if (player.is_blackjack()) {
+            player.state_ = PlayerStates::Blackjack;
         }
     }
 }
