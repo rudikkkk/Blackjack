@@ -10,6 +10,7 @@ std::string state_name(backend::PlayerStates state) {
     case backend::PlayerStates::Draw: return "Ничья";
     case backend::PlayerStates::Win: return "Победа";
     case backend::PlayerStates::Blackjack: return "Blackjack";
+    case backend::PlayerStates::Out: return "Вне игры";
     }
     return "";
 }

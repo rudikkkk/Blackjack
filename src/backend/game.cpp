@@ -18,9 +18,32 @@ GameData Game::start(std::size_t player_count) {
     deck_.reset();
     players_.clear();
     players_.assign(player_count, Player{});
-    current_player_ = 0;
-    state_ = States::Betting;
+    current_player_ = next_bettor(0);
+    if (current_player_ == players_.size()) {
+        current_player_ = 0;
+        state_ = States::End;
+    } else {
+        state_ = States::Betting;
+    }
     return get_game_data();
+}
+
+std::size_t Game::next_bettor(std::size_t from) const {
+    for (std::size_t i = from; i < players_.size(); ++i) {
+        if (players_[i].can_bet_minimum()) {
+            return i;
+        }
+    }
+    return players_.size();
+}
+
+std::size_t Game::next_turn(std::size_t from) const {
+    for (std::size_t i = from; i < players_.size(); ++i) {
+        if (players_[i].is_in_round()) {
+            return i;
+        }
+    }
+    return players_.size();
 }
 
 void Game::deal_the_cards() {
@@ -29,6 +52,11 @@ void Game::deal_the_cards() {
     card.is_face_down_ = true;
     dealer_.add(card);
     for (auto &player : players_) {
+        // Игроки, которым не хватило денег на минимальную ставку,
+        // в раздаче не участвуют.
+        if (!player.is_in_round()) {
+            continue;
+        }
         for (int i{0}; i < 2; ++i) {
             player.add(deck_.get_card());
         }
@@ -37,24 +65,33 @@ void Game::deal_the_cards() {
 
 GameData Game::next_step() {
     switch (state_) {
-    case States::Betting:
-        if (current_player_ < players_.size() - 1) {
-            ++current_player_;
-        } else {
-            current_player_ = 0;
-            state_ = States::PlayersTurns;
-            deal_the_cards();
-        }
-        return get_game_data();
-    case States::PlayersTurns:
-        if (current_player_ < players_.size() - 1) {
-            ++current_player_;
+    case States::Betting: {
+        const std::size_t next = next_bettor(current_player_ + 1);
+        if (next < players_.size()) {
+            current_player_ = next;
             return get_game_data();
-        } else {
+        }
+        current_player_ = 0;
+        state_ = States::PlayersTurns;
+        deal_the_cards();
+        current_player_ = next_turn(0);
+        if (current_player_ == players_.size()) {
             current_player_ = 0;
             state_ = States::DealerTurn;
             return dealer_turn();
         }
+        return get_game_data();
+    }
+    case States::PlayersTurns: {
+        const std::size_t next = next_turn(current_player_ + 1);
+        if (next < players_.size()) {
+            current_player_ = next;
+            return get_game_data();
+        }
+        current_player_ = 0;
+        state_ = States::DealerTurn;
+        return dealer_turn();
+    }
     case States::DealerTurn:
         state_ = States::End;
         count_results();
@@ -118,7 +155,10 @@ GameData Game::dealer_turn() {
 
     bool all_players_bust = true;
     int max_player_total = 0;
-    for (auto player : players_) {
+    for (const auto &player : players_) {
+        if (!player.is_in_round()) {
+            continue;
+        }
         if (!player.is_bust()) {
             all_players_bust = false;
             max_player_total = std::max(max_player_total, player.get_total());
@@ -135,6 +175,11 @@ GameData Game::dealer_turn() {
 
 void Game::count_results() {
     for (auto &p : players_) {
+        if (!p.is_in_round()) {
+            p.state_ = PlayerStates::Out;
+            continue;
+        }
+
         switch (p.state_) {
         case PlayerStates::Blackjack:
             p.state_ = dealer_.is_blackjack() ? PlayerStates::Draw
@@ -182,10 +227,15 @@ GameData Game::next_round() {
     for (auto &p : players_) {
         p.clear();
         p.bet_ = 0;
-        p.state_ = PlayerStates::None;
+        p.state_ = p.can_bet_minimum() ? PlayerStates::None : PlayerStates::Out;
     }
-    current_player_ = 0;
-    state_ = States::Betting;
+    current_player_ = next_bettor(0);
+    if (current_player_ == players_.size()) {
+        current_player_ = 0;
+        state_ = States::End;
+    } else {
+        state_ = States::Betting;
+    }
     return get_game_data();
 }
 

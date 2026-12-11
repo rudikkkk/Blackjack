@@ -23,6 +23,9 @@ class Game {
 
     void count_results();
 
+    std::size_t next_bettor(std::size_t from) const;
+    std::size_t next_turn(std::size_t from) const;
+
     GameData get_game_data();
 
     GameData error(GameError e) {
