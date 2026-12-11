@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(FLTK REQUIRED)
+find_package(FLTK CONFIG REQUIRED)
 
 add_library(frontui
     src/widget/widget.cpp
