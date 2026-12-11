@@ -17,7 +17,7 @@ std::string state_name(backend::PlayerStates state) {
 
 void PlayerPanel::render(front::Group& parent, const backend::PlayerData& player,
                          std::size_t index, bool active, int x, int y,
-                         int width, int height, bool round_over) {
+                         int width, int height, bool round_over, bool sample_cards) {
     auto& panel = parent.create<front::Group>(front::Size{width, height});
     panel.set_position({x, y});
     panel.set_size({width, height});
@@ -38,7 +38,7 @@ void PlayerPanel::render(front::Group& parent, const backend::PlayerData& player
     if (!round_over)
         money += "      Ставка: " + std::to_string(player.bet_);
     add(money, 39, 24, 14);
-    CardRenderer::render(panel, player.hand_, x + 12, y + 68, width - 24, 48, 68);
+    CardRenderer::render(panel, player.hand_, x + 12, y + 68, width - 24, 48, 68, sample_cards);
     add("Очки: " + std::to_string(player.hand_.total_) + "      " + state_name(player.state),
         height - 31, 23, round_over ? 18 : 14);
 }

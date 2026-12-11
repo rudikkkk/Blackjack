@@ -23,6 +23,7 @@ public:
     void hit();
     void stand();
     const backend::GameData& game_data() const noexcept { return data_; }
+    bool sample_cards() const noexcept { return sample_cards_; }
     int selected_bet() const noexcept { return selected_bet_; }
 private:
     front::Window window_{WINDOW_WIDTH, WINDOW_HEIGHT, "Blackjack"};
@@ -30,5 +31,6 @@ private:
     backend::GameData data_;
     ScreenManager screens_{window_};
     int selected_bet_{50};
+    bool sample_cards_{false}; // пасхалка: ставка 67, действует до конца раздачи
     void show_error(backend::GameError error);
 };

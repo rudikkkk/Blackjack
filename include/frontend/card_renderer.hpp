@@ -7,5 +7,6 @@ class CardRenderer {
 public:
     static void render(front::Group& parent, const backend::HandData& hand,
                        int x, int y, int available_width,
-                       int card_width = 54, int card_height = 76);
+                       int card_width = 54, int card_height = 76,
+                       bool sample_cards = false);
 };

@@ -36,7 +36,8 @@ std::string rank_code(backend::Rank rank) {
 
 void CardRenderer::render(front::Group& parent, const backend::HandData& hand,
                           int x, int y, int available_width,
-                          int card_width, int card_height) {
+                          int card_width, int card_height,
+                          bool sample_cards) {
     if (hand.cards_.empty())
         return;
 
@@ -61,6 +62,8 @@ void CardRenderer::render(front::Group& parent, const backend::HandData& hand,
 
         std::string path = "cards/";
         path += card.is_face_down_ ? "back.png" : rank_code(card.rank_) + suit_code(card.suit_) + ".png";
+        if (sample_cards)
+            path = "sample.jpeg";
         if (!image.load(path)) {
             // A missing asset is visible as a neutral placeholder instead of text cards.
             // All standard deck images are shipped in include/assets/cards.

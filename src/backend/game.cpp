@@ -87,18 +87,16 @@ GameData Game::hit() {
         return error(GameError::WrongState);
     }
     Player &player = players_[current_player_];
-    if (player.can_hit()) {
-        Card card = deck_.get_card();
-        player.add(card);
-    }
     if (!player.can_hit()) {
         if (player.is_blackjack()) {
             player.state_ = PlayerStates::Blackjack;
-        } else if (player.get_total() != 21) {
+        } else {
             player.state_ = PlayerStates::Lose;
         }
         return next_step();
     }
+    Card card = deck_.get_card();
+    player.add(card);
     return get_game_data();
 }
 
@@ -171,12 +169,13 @@ void Game::count_results() {
         default:
             break;
         }
+        p.bet_ = 0;
     }
 }
 
 GameData Game::next_round() {
     if (state_ != States::End) {
-        return error(GameError::WrongState);
+        return get_game_data();
     }
     dealer_.clear();
     for (auto &p : players_) {

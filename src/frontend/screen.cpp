@@ -44,7 +44,7 @@ void Screen::table(front::Group& root, const backend::GameData& data, int dy) {
     auto& dealer = panel(root, centered_x(500), dy + 58, 500, 130);
     dealer.set_background({246, 248, 242});
     label(dealer, "ДИЛЕР", 15, 6, 470, 24, 17);
-    CardRenderer::render(dealer, data.dealer_.hand_, centered_x(470), dy + 91, 470, 48, 67);
+    CardRenderer::render(dealer, data.dealer_.hand_, centered_x(470), dy + 91, 470, 48, 67, app_.sample_cards());
     const bool dealer_revealed = data.state_ == backend::States::End;
     label(dealer,
           dealer_revealed ? "Очки дилера: " + std::to_string(data.dealer_.hand_.total_)
@@ -71,6 +71,6 @@ void Screen::table(front::Group& root, const backend::GameData& data, int dy) {
             (data.state_ == backend::States::Betting ||
              data.state_ == backend::States::PlayersTurns);
         PlayerPanel::render(root, data.players_[i], i, active, x, y, panel_w, panel_h,
-                            data.state_ == backend::States::End);
+                            data.state_ == backend::States::End, app_.sample_cards());
     }
 }

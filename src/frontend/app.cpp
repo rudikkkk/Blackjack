@@ -37,6 +37,7 @@ void App::show_player_count() {
 
 void App::start_game(std::size_t count) {
     data_ = game_.start(count);
+    sample_cards_ = false;
     selected_bet_ = backend::MIN_BET;
     show_game();
 }
@@ -57,6 +58,7 @@ void App::show_result() {
 
 void App::next_round() {
     data_ = game_.next_round();
+    sample_cards_ = false;
     selected_bet_ = backend::MIN_BET;
     show_game();
 }
@@ -68,6 +70,8 @@ void App::place_bet(int amount) {
         show_game();
         return;
     }
+    if (amount == 67)
+        sample_cards_ = true;
     selected_bet_ = backend::MIN_BET;
     show_game();
 }
