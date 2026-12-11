@@ -103,7 +103,7 @@ void App::show_error(backend::GameError error) {
     }
     auto& error_label = window_.root().create<front::Label>(
         message, front::Size{760, 30});
-    error_label.set_position({170, 775});
+    error_label.set_position({centered_x(760), centered_y(805 - 12) - 12 + 775});
     error_label.set_size({760, 30});
     error_label.set_font_size(15);
     error_label.set_text_color(front::colors::red);

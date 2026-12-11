@@ -48,11 +48,14 @@ void CardRenderer::render(front::Group& parent, const backend::HandData& hand,
         ? std::min(card_width + 8, std::max(20, (available_width - card_width) / (count - 1)))
         : 0;
     (void)gap;
+    // Центрируем весь ряд карт внутри отведённой ширины.
+    const int row_width = card_width + (count - 1) * step;
+    const int start_x = x + std::max(0, (available_width - row_width) / 2);
 
     for (int i = 0; i < count; ++i) {
         const auto& card = hand.cards_[static_cast<std::size_t>(i)];
         auto& image = parent.create<front::Image>(front::Size{card_width, card_height});
-        image.set_position({x + i * step, y});
+        image.set_position({start_x + i * step, y});
         image.set_size({card_width, card_height});
         image.set_fit(front::ImageFit::contain);
 
