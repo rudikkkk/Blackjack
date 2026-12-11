@@ -1,6 +1,7 @@
 #pragma once
 #include <backend/Game.hpp>
 #include <front/front.hpp>
+#include <frontend/screen.hpp>
 #include <frontend/screen_manager.hpp>
 #include <cstddef>
 #include <memory>
@@ -24,7 +25,7 @@ public:
     const backend::GameData& game_data() const noexcept { return data_; }
     int selected_bet() const noexcept { return selected_bet_; }
 private:
-    front::Window window_{1280, 900, "Blackjack"};
+    front::Window window_{WINDOW_WIDTH, WINDOW_HEIGHT, "Blackjack"};
     backend::Game game_;
     backend::GameData data_;
     ScreenManager screens_{window_};
